@@ -176,14 +176,43 @@ return (
 )
 }
 
-function Dado3D(props: Props) {
+type PropsEscena = {
+caras: number
+resultados: number[]
+tirada: number
+alTerminar: () => void
+}
+
+function colocarDado(i: number, total: number) {
+if (total === 1) return { x: 0, y: 0, escala: 1 }
+if (total === 2) return { x: i === 0 ? -1.05 : 1.05, y: 0, escala: 0.55 }
+
+const filas = Math.ceil(total / 3)
+const fila = Math.floor(i / 3)
+  const enEstaFila = Math.min(3, total - fila * 3)
+  const x = ((i % 3) - (enEstaFila - 1) / 2) * 1.45
+  const y = filas === 1 ? 0 : 0.8 - fila * 1.6
+return { x, y, escala: 0.4 }
+}
+
+function Dado3D({ caras, resultados, tirada, alTerminar }: PropsEscena) {
+const dados = resultados.length > 0 ? resultados : [null]
+
 return (
     <div className="escena">
     <Canvas camera={{ position: [0, 0, 5], fov: 45 }}>
         <ambientLight intensity={1.5} />
         <directionalLight position={[3, 4, 5]} intensity={4} />
         <pointLight position={[-4, -2, 3]} intensity={30} color="#6fa8ff" />
-        <Dado key={props.caras} {...props} />
+
+        {dados.map((resultado, i) => {
+        const { x, y, escala } = colocarDado(i, dados.length)
+        return (
+            <group key={`${caras}-${i}`} position={[x, y, 0]} scale={escala}>
+            <Dado caras={caras} resultado={resultado} tirada={tirada} alTerminar={alTerminar} />
+            </group>
+        )
+        })}
     </Canvas>
     </div>
 )
